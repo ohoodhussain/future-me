@@ -87,7 +87,7 @@ export function planFor(date, data) {
     count = ts[theme.theme] ?? (type === "leave" ? ts.leave ?? 2 : ts.work ?? 1);
     if (theme.theme === "learn") count = 0;
     pool = pool.filter((t) => (t.theme || "camp") === theme.theme);
-    slots = [];
+    slots = theme.slot ? [theme.slot] : [];
   } else {
     count = (profile.steps_per_day || {})[type] ?? 1;
     slots = (profile.slots || {})[type] || [];
@@ -105,12 +105,13 @@ export function taskXP(t) { return t && t.kind === "light" ? 30 : 60; }
 /* ---- daily content track: posts every day, prep for tomorrow, YouTube pipeline by weekday ---- */
 export function contentXP(id) {
   if (id === "prep") return 30;
+  if (id.startsWith("batch-")) return 40; // Saturday content day
   if (id === "yt2") return 60;
   if (id.startsWith("yt-")) return 40;
   if (id.startsWith("lead:")) return 20; // contacted a potential client
   return 10; // one post
 }
-export function contentKind(id) { return id === "prep" ? "prep" : id.startsWith("lead:") ? "lead" : id.startsWith("yt") ? id : "post"; }
+export function contentKind(id) { return id === "prep" ? "prep" : id.startsWith("batch-") ? "batch" : id.startsWith("lead:") ? "lead" : id.startsWith("yt") ? id : "post"; }
 
 /* ---- potential clients (LinkedIn outreach) ---- */
 export const LEAD_STATUSES = ["جديد", "تواصلت", "رد", "اجتماع", "عرض سعر", "عميل", "مو مهتم"];
@@ -121,7 +122,8 @@ export function contentFor(date, profile, state) {
   const c = profile.content; if (!c) return [];
   const wd = weekday(date);
   const done = new Set(dayEntry(state, date).content || []);
-  const out = (c.posts || []).map((p) => ({ id: p.id, title: p.name, emoji: p.emoji, kind: "post" }));
+  const out = (c.posts || []).filter((p) => !p.days || p.days.includes(wd)).map((p) => ({ id: p.id, title: p.name, emoji: p.emoji, kind: "post" }));
+  for (const b of (c.batch && c.batch[String(wd)]) || []) out.push({ ...b, kind: "batch" });
   if (c.prep) out.push({ id: "prep", title: c.prep.name, detail: c.prep.detail, minutes: c.prep.minutes, kind: "prep" });
   const y = c.youtube_pipeline && c.youtube_pipeline[String(wd)];
   if (y) out.push({ id: `yt-${wd}`, title: y.title, detail: y.detail, minutes: y.minutes, kind: "yt" });

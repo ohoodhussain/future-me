@@ -125,13 +125,13 @@ function render() {
   $("contentSteps").innerHTML = content.filter((c) => c.kind !== "post").map((s) => `
     <div class="step ${s.done ? "done" : ""}">
       <button class="box" data-content="${esc(s.id)}" aria-pressed="${s.done}" aria-label="تم: ${esc(s.title)}">✓</button>
-      <div><span class="slot">${s.optional ? "اختياري" : s.kind === "yt" ? "يوتيوب الأسبوع" : "تجهيز"}</span><span class="t">${esc(s.title)}</span>${s.detail ? `<span class="d">${esc(s.detail)}</span>` : ""}
+      <div><span class="slot">${s.optional ? "اختياري" : s.kind === "yt" ? "يوتيوب الأسبوع" : s.kind === "batch" ? "يوم المحتوى" : "تجهيز"}</span><span class="t">${esc(s.title)}</span>${s.detail ? `<span class="d">${esc(s.detail)}</span>` : ""}
         <div class="meta"><span>⏱️ ${P.ar(s.minutes || 30)} د</span><span>+${P.ar(s.xp)} نقطة</span></div></div>
     </div>`).join("");
   $("habits").innerHTML = habits.map((h) => `<button class="habit ${td.habits.includes(h.id) ? "on" : ""}" data-habit="${h.id}" aria-pressed="${td.habits.includes(h.id)}">${h.emoji} ${esc(h.name)}</button>`).join("");
   const doneSteps = plan.steps.filter((s) => s.done).length;
   const postsDone = content.filter((c) => c.kind === "post" && c.done).length, postsAll = content.filter((c) => c.kind === "post").length;
-  $("evening").textContent = `اليوم: ${P.ar(doneSteps)} من ${P.ar(plan.steps.length)} خطوات · ${P.ar(postsDone)} من ${P.ar(postsAll)} منشورات · ${P.ar(td.habits.length)} عادات`;
+  $("evening").textContent = `اليوم: ${P.ar(doneSteps)} من ${P.ar(plan.steps.length)} خطوات · ${P.ar(postsDone)} من ${P.ar(postsAll)} محتوى · ${P.ar(td.habits.length)} عادات`;
 
   // journey
   const img = $("stageImg");
@@ -455,7 +455,7 @@ function renderToday2(date, plan) {
       <span class="te">${th.emoji}</span>
       <div><small>هدف اليوم · يوم ${esc(th.name)}</small><b>${esc(plan.goalText)}</b>
       ${th.theme === "learn" ? `${tip && tip.topic ? `<p class="tip">💡 اقتراح الأسبوع: ${esc(tip.topic)}</p>` : ""}<button class="btn" data-act="learn">📚 سجلي اللي تعلمتيه</button>` : ""}
-      ${th.theme === "production" && P.weekday(date) === 6 ? `<button class="btn ghost" data-act="plan">🗺️ خططي الأسبوع الجاي</button>` : ""}</div></div>` : "";
+      ${P.weekday(date) === 6 ? `<button class="btn ghost" data-act="plan">🗺️ خططي الأسبوع الجاي</button>` : ""}</div></div>` : "";
   $("stepsTitle").hidden = !plan.steps.length;
   const extra = [...(td.log || []).map((l) => `<div class="item done-log"><div class="txt">✍️ ${esc(l.text)}<small>+${P.ar(P.LOG_XP)} نقطة</small></div><button class="del" data-dellog="${esc(l.id)}">حذف</button></div>`),
     ...(td.learn || []).map((l) => `<div class="item done-log"><div class="txt">📚 ${esc(l.text)}<small>${P.ar(l.min)} دقيقة · +${P.ar(P.learnXP(l.min))} نقطة</small></div><button class="del" data-dellearn="${esc(l.id)}">حذف</button></div>`)];
